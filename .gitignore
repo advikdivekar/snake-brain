@@ -5,3 +5,4 @@ data/*.pt
 data/*.npz
 checkpoints/
 .DS_Store
+journal/
