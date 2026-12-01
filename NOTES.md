@@ -52,3 +52,18 @@ For each experiment, write down: what I expected, what I ran, what happened, and
   At 0.5x: 97.5% vs 22.0% vs 13.0%; safe 82%. At 1.0x and above, even random edits do damage, so only small or medium edits count as evidence.
 - Verdict: confirmed. The model uses its "body nearby" representation to choose moves.
 - Limit: body near the head is only 78% readable, which matches its body crashes (Phase 4 question: how does it track its body?).
+
+## Phase 4: How does it remember its tail? (2026-12-02)
+- Attention map (6,000 moments, 300 held-out games). Uniform attention would give the "one snake-length back" zone 3.5%.
+  - Layer 0, all heads: spread evenly over all moves (position counters?).
+  - L1H1: 95.6% on the latest food token (food finder).
+  - L1H0/2/3, L2H0, L3H0, L3H2: the last 3 moves.
+  - No head looks ~L moves back (max 5.8%). No tail-tracking head.
+  - (The corr(look-back, length) column is confounded by game progress, so I'm not using it.)
+- Mean ablation of each head (predictions written in ablate_heads.py first):
+  1. Layer 0 → wall crashes. CONFIRMED (0% → 26-54%; walls readable 99% → 46-88%).
+  2. L1H1 = food. MOSTLY (food-rel R² 0.92 → 0.30, score 0.1), but body crashes rose too (reversing into the neck with length 3).
+  3. Recent-move heads carry body. ONLY L2H0 (recent body readable 89% → 60%, body crashes 99%). L1H0/2/3 instead cause WALL crashes 94-96%: they serve position.
+  4. No tail head → old body is a blind spot. CONFIRMED: recent body 89% vs old 69% readable; 100% of body crashes hit segments 5+ moves old (median 27).
+- Caveat: any early-head ablation wrecks the score (downstream dependence); the evidence is which failure type appears and which probe drops.
+- Caveat: hitting segments 1-3 is physically hard, so the crash-age skew is partly geometry; the readability gap is cleaner evidence.
