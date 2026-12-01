@@ -6,3 +6,4 @@ data/*.npz
 checkpoints/
 .DS_Store
 journal/
+checkpoints_run1/

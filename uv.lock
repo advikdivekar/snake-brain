@@ -198,6 +198,15 @@ wheels = [
 ]
 
 [[package]]
+name = "better-abc"
+version = "0.0.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/8b/72/3d630f781659015357cc08cad32aa636b252e007df0bae31184a3d872427/better-abc-0.0.3.tar.gz", hash = "sha256:a880fd6bc9675da2ec991e8712a555bffa0f12722efed78c739f78343cf989f6", size = 2852, upload-time = "2020-11-10T22:47:31.303Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d9/e8/7d00a23039ab74c5741736ce05d7700eb6237e83747aac4df07a5bf2d074/better_abc-0.0.3-py3-none-any.whl", hash = "sha256:3ae73b473fbeb536a548f542984976e80b821676ae6e18f14e24d8e180647187", size = 3475, upload-time = "2020-11-10T22:47:30.354Z" },
+]
+
+[[package]]
 name = "bleach"
 version = "6.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -3189,7 +3198,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "torch", specifier = ">=2.15.0" },
-    { name = "transformer-lens", specifier = ">=4.4.1" },
+    { name = "transformer-lens", specifier = ">=2.16,<4" },
 ]
 
 [[package]]
@@ -3416,11 +3425,12 @@ wheels = [
 
 [[package]]
 name = "transformer-lens"
-version = "4.4.1"
+version = "3.9.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "accelerate" },
     { name = "beartype" },
+    { name = "better-abc" },
     { name = "datasets" },
     { name = "einops" },
     { name = "fancy-einsum" },
@@ -3440,9 +3450,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "wandb" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/92/f0/b088fa195217cd249a04ec4754e9656cce6b5abbc79d1ca4217c6a204ad3/transformer_lens-4.4.1.tar.gz", hash = "sha256:82b749ad76f0b912b6bd4daa8de0a191ab201bfafba6f6fe9bfe3e980eebc700", size = 11190140, upload-time = "2026-11-25T04:02:32.147Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8c/07/20f7ca2499ebd99090775a42e2c40c859a2ea61f4150a901dba2d1bed806/transformer_lens-3.9.0.tar.gz", hash = "sha256:671f01075af1107e804591424887432e27065b65f09825b5dc4dfc58deb338c3", size = 11374999, upload-time = "2026-09-12T03:29:30.578Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/79/3c/e273983accdd66e768a6ad3d6128106e126c684dd09f2e65bae5d3defb17/transformer_lens-4.4.1-py3-none-any.whl", hash = "sha256:1b97df634568a48dd91b116b05c2bf20f8c6d2984f90a68c20a4cd87fe4c47f5", size = 1597258, upload-time = "2026-11-25T04:02:30.384Z" },
+    { url = "https://files.pythonhosted.org/packages/66/72/2dba40827ab175fdaaa5bd4a946c50da268c0a1bcbbdb27267e56f4bd956/transformer_lens-3.9.0-py3-none-any.whl", hash = "sha256:94739f9c54f53239c61f01e1953b8ed89cd3338c385a974ab38d1b45187f151e", size = 1558509, upload-time = "2026-09-12T03:29:28.619Z" },
 ]
 
 [[package]]

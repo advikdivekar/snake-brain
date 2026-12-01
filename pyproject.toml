@@ -12,7 +12,7 @@ dependencies = [
     "numpy>=2.5.5",
     "pytest>=9.2.0",
     "torch>=2.15.0",
-    "transformer-lens>=4.4.1",
+    "transformer-lens>=2.16,<4",
 ]
 
 [build-system]
