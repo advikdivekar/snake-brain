@@ -24,7 +24,7 @@ For each experiment, write down: what I expected, what I ran, what happened, and
 - Model: TransformerLens 3.9 HookedTransformer (v4 removed it), 4 layers, 4 heads, d_model 128, d_mlp 512, 876,870 parameters.
 - Loss only on move tokens (food tokens are the game's dice).
 - Run 1 (50k games, 3 epochs, 21 min): val move accuracy 84.6%, but played worse than greedy (score 14.0, crashed 76%). Undertrained.
-- Run 2 (100k games, 4 epochs, 56 min): val move accuracy 90.6%, val loss 0.199 (flat at the end).
+- Run 2 (100k games, 4 epochs, 56 min): val move accuracy 90.6%, val loss 0.198 (flat at the end).
   | 500 games | avg score | crashed | alive at 512 tokens |
   |-----------|-----------|---------|---------------------|
   | model     | 36.0      | 65%     | 35%                 |
@@ -87,7 +87,7 @@ For each experiment, write down: what I expected, what I ran, what happened, and
 - Phase 6 plan (same roadmap slot): there's no plan to rewrite, so test whether the food-direction representation is causal ("plant fake food").
 
 ## Phase 6: Plant fake food (2026-12-02)
-- Phase 5 found no plan, so Phase 6 tests the representation we did find: food relative to the head (Phase 3 R² 0.95) and the food-finder head L1H1 (Phase 4).
+- Phase 5 found no plan, so Phase 6 tests the representation we did find: food relative to the head (Phase 3 R² 0.98) and the food-finder head L1H1 (Phase 4).
 - 1,724 held-out moments with an empty "fake" cell on the opposite side from the real food (no move goes toward both). "Toward" means the move reduces Manhattan distance. No edit: 30.6% toward fake, 66.6% toward real.
 - Predictions (in fake_food.py, before running): 1) probe steering works; 2) patching only L1H1 redirects; 3) the steering chase reaches the fake cell.
   1. Steering with the regression probe (minimum-norm edit dx = Wᵀ(WWᵀ)⁻¹δ after L1, length ~1.2): 31.6% vs random 30.3%. FAILED at ×0.5-×2.
