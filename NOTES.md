@@ -47,9 +47,10 @@ For each experiment, write down: what I expected, what I ran, what happened, and
   | fixed map: head cell | 37.6% (after L2) | 0.3% |
 - Finding: no fixed map. The model keeps coordinates (as numbers) plus what's around its head, like Othello-GPT's "mine/theirs" board. Scores fall after L3 (it's converting facts into a move).
 - Causal test. PREDICTION (before running): adding "cell ahead is body" makes the snake abandon that move far more than a random direction of equal size, and pick a safe move; "body" on another cell rarely matters.
-- Result, 1,539 moments, edit after L2 at 0.25x the stream's typical length (11.1):
-  abandons move: target 61.2%, random 11.6%, other cell 6.0%. New move safe: 95% (chance 43%).
-  At 0.5x: 97.5% vs 22.0% vs 13.0%; safe 82%. At 1.0x and above, even random edits do damage, so only small or medium edits count as evidence.
+- Result, 1,530 moments, edit after L2 at 0.25x the stream's typical length (11.1):
+  abandons move: target 61.1%, random 10.8%, other cell 6.3%. New move safe: 95% (chance 43%).
+  At 0.5x: 97.5% vs 22.4% vs 14.1%; safe 81%.
+- Correction (2026-12-02): the first version allowed the tail cell as a target (legal, since the tail moves away, but the probe labels it 'body'). 9 of 1,539 moments were tail cells. Rerun excluding them: results barely changed (old: 61.2% / 11.6% / 6.0%). Old JSON kept as checkpoints/edit_board_with_tail_cells.json. At 1.0x and above, even random edits do damage, so only small or medium edits count as evidence.
 - Verdict: confirmed. The model uses its "body nearby" representation to choose moves.
 - Limit: body near the head is only 78% readable, which matches its body crashes (Phase 4 question: how does it track its body?).
 
@@ -61,8 +62,8 @@ For each experiment, write down: what I expected, what I ran, what happened, and
   - No head looks ~L moves back (max 5.8%). No tail-tracking head.
   - (The corr(look-back, length) column is confounded by game progress, so I'm not using it.)
 - Mean ablation of each head (predictions written in ablate_heads.py first):
-  1. Layer 0 → wall crashes. CONFIRMED (0% → 26-54%; walls readable 99% → 46-88%).
-  2. L1H1 = food. MOSTLY (food-rel R² 0.92 → 0.30, score 0.1), but body crashes rose too (reversing into the neck with length 3).
+  1. Layer 0 → wall crashes. CONFIRMED (0.5% → 26-54%; walls readable 99% → 46-88%).
+  2. L1H1 = food. MOSTLY (food-rel R² 0.95 → 0.30, score 0.1), but body crashes rose too (reversing into the neck with length 3).
   3. Recent-move heads carry body. ONLY L2H0 (recent body readable 89% → 60%, body crashes 99%). L1H0/2/3 instead cause WALL crashes 94-96%: they serve position.
   4. No tail head → old body is a blind spot. CONFIRMED: recent body 89% vs old 69% readable; 100% of body crashes hit segments 5+ moves old (median 27).
 - Caveat: any early-head ablation wrecks the score (downstream dependence); the evidence is which failure type appears and which probe drops.
@@ -84,3 +85,17 @@ For each experiment, write down: what I expected, what I ran, what happened, and
 - Limits: linear probes only; this is one small, imperfect model (no tail tracking, Phase 4).
 - Re-reading Phase 2's "following 94% vs new plan 81%": habits explain this too, so it wasn't evidence of planning.
 - Phase 6 plan (same roadmap slot): there's no plan to rewrite, so test whether the food-direction representation is causal ("plant fake food").
+
+## Phase 6: Plant fake food (2026-12-02)
+- Phase 5 found no plan, so Phase 6 tests the representation we did find: food relative to the head (Phase 3 R² 0.95) and the food-finder head L1H1 (Phase 4).
+- 1,724 held-out moments with an empty "fake" cell on the opposite side from the real food (no move goes toward both). "Toward" means the move reduces Manhattan distance. No edit: 30.6% toward fake, 66.6% toward real.
+- Predictions (in fake_food.py, before running): 1) probe steering works; 2) patching only L1H1 redirects; 3) the steering chase reaches the fake cell.
+  1. Steering with the regression probe (minimum-norm edit dx = Wᵀ(WWᵀ)⁻¹δ after L1, length ~1.2): 31.6% vs random 30.3%. FAILED at ×0.5-×2.
+  2. Patching (copy from a run whose latest food token points at the fake cell): L1H1 only → 81.7%; L1H0 30.6%, L1H2 30.6% (no effect); whole stream after L1 82.6%; changing the input token itself 82.2%. CONFIRMED: L1H1 carries essentially all the food information the decision uses.
+  3. Steering chase (15 moves): 14.2% reached the fake cell vs none 13.5%, random 15.2%. FAILED.
+- Follow-up (fake_food_circuit.py, predictions written before running):
+  a. Bigger probe edits: ×5 (length 6.0) 45.5% vs random 33.4%; ×10 (length 12.1 ≈ stream norm) 62.7% vs 29.5%. Prediction "no better than random" was WRONG: the probe direction does carry causal signal, but only at very large doses.
+  b. Geometry: L1H1's actual write u = (z_fake − z_real)W_O has median length 4.72 vs the probe edit's 1.21; median cosine 0.23. Yet the probe reads 93% of the true offset change from u. So L1H1 writes the food offset along directions the probe can read, plus a large component the probe ignores; the model's downstream layers use the whole write. Adding u directly: 76.0% vs random 34.4%.
+  c. Chase through the circuit (patch L1H1 with fake food at every step, 15 moves): reached the EMPTY fake cell in 93.9% of 295 games (died 1.4%) vs 12.8% with no patch or the L1H0 patch (290 games each). CONFIRMED.
+- Lesson: decodable ≠ used. A probe's minimum-norm edit is the smallest change that moves the probe's reading, not the change the model makes or responds to. Patching the real component (L1H1) is the faithful intervention.
+- Fix: the chase now discards trials where real food respawns on the fake cell. The first steering chase in fake_food.py didn't have this check, but none/steer/random were equal there anyway.

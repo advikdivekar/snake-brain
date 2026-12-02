@@ -70,7 +70,9 @@ for c, lg in zip(cases, clean):
     m = MOVE_NAMES[int(lg.argmax())]
     head = c["body"][0]
     target = neighbor(head, m)
-    if not safe(target, c["body"], c["food"]) or target == c["food"]:
+    # truly empty: not body, not food, and not the tail cell (which the probe labels "body",
+    # even though the snake may legally move there because the tail leaves it)
+    if not safe(target, c["body"], c["food"]) or target == c["food"] or target == c["body"][-1]:
         continue
     others = [o for o in MOVE_NAMES if o != m and safe(neighbor(head, o), c["body"], c["food"])]
     if not others:
