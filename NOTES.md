@@ -67,3 +67,20 @@ For each experiment, write down: what I expected, what I ran, what happened, and
   4. No tail head → old body is a blind spot. CONFIRMED: recent body 89% vs old 69% readable; 100% of body crashes hit segments 5+ moves old (median 27).
 - Caveat: any early-head ablation wrecks the score (downstream dependence); the evidence is which failure type appears and which probe drops.
 - Caveat: hitting segments 1-3 is physically hard, so the crash-age skew is partly geometry; the readability gap is cleaner evidence.
+
+## Phase 5: Does it represent the future? (2026-12-02)
+- Model's own games: 1,200 self-play games, 94,905 moments (80/20 split by game). Target: head offset k moves later (121 classes).
+- Exact-cell accuracy, held-out games:
+  | predictor | k=2 | k=3 | k=5 | forks (route at k=3) |
+  |---|---|---|---|---|
+  | untrained (after L2) | 40% | 24% | 7% | 72% |
+  | trained stream (after L2) | 65% | 51% | 33% | 67% |
+  | current board only (+ next move) | 85% | 68% | 39% | 83% |
+  | board + stream L2 | 87% | 71% | 44% | 81% |
+  Fork chance: 43%. 3,988 test forks.
+- First run (looser forks: 76% of moments qualified) gave the same picture; tightened the sampling and added test C.
+- A confirmed. B not confirmed. C mostly not: +2/+3/+5 points at k=2/3/5, -1 at forks; on the 698 hard forks (board-only wrong), board+stream gets only 24% right.
+- Reading: a reactive player with good habits plus local awareness. No route committed in advance that linear probes can find. The +5 at k=5 may be board info the baseline lacks (body outside the 5x5 window).
+- Limits: linear probes only; this is one small, imperfect model (no tail tracking, Phase 4).
+- Re-reading Phase 2's "following 94% vs new plan 81%": habits explain this too, so it wasn't evidence of planning.
+- Phase 6 plan (same roadmap slot): there's no plan to rewrite, so test whether the food-direction representation is causal ("plant fake food").

@@ -76,7 +76,7 @@ def teacher_states(seeds, per_game, rng, size=8):
 
 
 @torch.no_grad()
-def collect_activations(model, games, picks, batch=50):
+def collect_activations(model, games, picks, batch=50, return_order=False):
     """Run the model on whole games and keep the residual stream at the picked positions, at every hook."""
     device = model.cfg.device
     acts = {h: [] for h in HOOKS}
@@ -101,6 +101,8 @@ def collect_activations(model, games, picks, batch=50):
     acts = {h: torch.cat(v) for h, v in acts.items()}
     states = [(picks[k][2], picks[k][3]) for k in order]
     game_ids = np.array([picks[k][0] for k in order])
+    if return_order:
+        return acts, states, game_ids, order
     return acts, states, game_ids
 
 
